@@ -75,9 +75,9 @@ const IMAGES = {
    3. 울음소리 자막 — 반응할 때 화면에 랜덤으로 하나가 뜸
    --------------------------------------------------------------- */
 const CRIES = {
-  happy: ['AWAWA! ♥', 'AWAWAWA~!', 'awa awa ♪', 'AWA♥AWA♥'],
-  angry: ['AWAWA!!!', 'AWA!! AWAWA!!', 'GRRR... AWAWA!', 'AWAAAAA!!'],
-  normal: ['awa?', 'awa...', 'AWA.'],
+  happy: ['AWAWA! ♥', 'AWAWAWA~!', 'awa awa ♪', 'AWA♥AWA♥', 'AWAWA~♪♪', 'awawawa ♥', 'AWA! AWA! AWA!'],
+  angry: ['AWAWA!!!', 'AWA!! AWAWA!!', 'GRRR... AWAWA!', 'AWAAAAA!!', 'AWA?!?!', '캬악! AWAWA!!', 'AWAWAWAWA!!!'],
+  normal: ['awa?', 'awa...', 'AWA.', 'awa~', '...awa'],
 };
 
 
@@ -98,42 +98,95 @@ const STAT_NAMES = {
      icon:      이모지
      kind:      'fruit'(과일) / 'special'(특별) / 'veggie'(야채) — 야채는 선택지에 최소 1개 섞임
      affection: 호감도 변화량 (+면 상승, -면 하락)
-     lines:     먹고 나서 나오는 대사
+     reactions: 먹고 나서 나오는 반응 "여러 개". 줄 때마다 이 중 하나가 랜덤으로 나옴
+                [ 반응1, 반응2, ... ] 이고, 반응 하나는 대사 여러 줄의 목록이에요.
+                반응을 늘리고 싶으면 [ ... ], 한 덩어리를 복사해서 붙이면 끝!
    --------------------------------------------------------------- */
 const FOODS = [
   // ── 좋아하는 것 ──
-  { name: '사과 조각', icon: '🍎', kind: 'fruit', affection: 8,
-    lines: [['heroine', '사각사각... 과일이니까 봐준다.', 'happy']] },
-  { name: '딸기', icon: '🍓', kind: 'fruit', affection: 10,
-    lines: [['heroine', 'AWAWA! 빨갛고 동그래! 귀걸이 같아!', 'happy']] },
-  { name: '망고', icon: '🥭', kind: 'fruit', affection: 12,
-    lines: [['heroine', '달콤해... 너 쫌 아는 감자네?', 'happy']] },
-  { name: '블루베리', icon: '🫐', kind: 'fruit', affection: 7,
-    lines: [['heroine', '작고 동글동글. 피어싱 볼 같아. 합격.', 'happy']] },
-  { name: '피어싱 모양 쿠키', icon: '🍪', kind: 'special', affection: 15,
-    lines: [
-      ['heroine', 'AWAWAWA!!! 이거 링 피어싱 모양이잖아!!', 'happy'],
-      ['heroine', '...너 진짜 센스 있다.', 'happy'],
-    ] },
-  { name: '링 도넛', icon: '🍩', kind: 'special', affection: 9,
-    lines: [['heroine', '가운데 구멍! 귀에 끼울 수 있겠다! AWAWA!', 'happy']] },
-  { name: '감자튀김', icon: '🍟', kind: 'special', affection: 5,
-    lines: [
-      ['heroine', 'AWAWA! 바삭바삭!', 'happy'],
-      ['player', '(...저건 내 사촌인데.)'],
-    ] },
+  { name: '사과 조각', icon: '🍎', kind: 'fruit', affection: 8, reactions: [
+    [['heroine', '사각사각... 과일이니까 봐준다.', 'happy']],
+    [['heroine', '오, 사과. 야채보다 백 배 나아.', 'happy']],
+    [['heroine', '사각! 사각사각! ...더 없어?', 'happy'],
+     ['player', '(먹는 속도가 엄청나다.)']],
+    [['heroine', '껍질 빨간 거 봐. 립 피어싱 색이랑 똑같아. AWAWA!', 'happy']],
+  ] },
+  { name: '딸기', icon: '🍓', kind: 'fruit', affection: 10, reactions: [
+    [['heroine', 'AWAWA! 빨갛고 동그래! 귀걸이 같아!', 'happy']],
+    [['heroine', '씨가 콕콕 박혀있어... 피어싱 잔뜩 한 과일이네. 동지야.', 'happy']],
+    [['heroine', '...한 입에 다 넣었어. 후회는 없어.', 'happy'],
+     ['narration', '{heroine}의 볼이 딸기 모양으로 부풀었다.']],
+    [['heroine', '딸기는 야채가 아니지? 그치? 그럼 좋아. AWAWA ♥', 'happy']],
+  ] },
+  { name: '망고', icon: '🥭', kind: 'fruit', affection: 12, reactions: [
+    [['heroine', '달콤해... 너 쫌 아는 감자네?', 'happy']],
+    [['heroine', '끈적끈적해! 손에 다 묻었어! ...근데 맛있어. AWAWA!', 'happy']],
+    [['heroine', '이거 비싼 거 아니야? 나 주려고 산 거야?', 'happy'],
+     ['player', '(사실 텃밭 아저씨가 줬다.)']],
+    [['heroine', '노란색... 햇볕 맛이 나. 해바라기하면서 먹고 싶다.', 'happy']],
+  ] },
+  { name: '블루베리', icon: '🫐', kind: 'fruit', affection: 7, reactions: [
+    [['heroine', '작고 동글동글. 피어싱 볼 같아. 합격.', 'happy']],
+    [['heroine', '하나... 둘... 셋... 세다가 다 먹었어.', 'normal']],
+    [['heroine', '혀가 보라색 됐어! 봐! AWAWA!', 'happy'],
+     ['player', '(혀 피어싱까지 보라색이다...)']],
+  ] },
+  { name: '피어싱 모양 쿠키', icon: '🍪', kind: 'special', affection: 15, reactions: [
+    [['heroine', 'AWAWAWA!!! 이거 링 피어싱 모양이잖아!!', 'happy'],
+     ['heroine', '...너 진짜 센스 있다.', 'happy']],
+    [['heroine', '잠깐. 먹기 아까워. 귀에 한 번 대보고 먹을래.', 'happy'],
+     ['narration', '{heroine}는 쿠키를 귀에 대고 한참 거울을 봤다.'],
+     ['heroine', '...어울려. AWAWA ♥', 'happy']],
+    [['heroine', '바벨 모양! 이것도 바벨 모양이야! 감자 너 피어싱 공부했어?!', 'happy'],
+     ['player', '(밤새 피어싱 카탈로그를 외웠다.)']],
+    [['heroine', '이건... 반칙이야. 이러면 안 좋아할 수가 없잖아.', 'happy']],
+  ] },
+  { name: '링 도넛', icon: '🍩', kind: 'special', affection: 9, reactions: [
+    [['heroine', '가운데 구멍! 귀에 끼울 수 있겠다! AWAWA!', 'happy']],
+    [['heroine', '설탕 가루가 털에 다 묻었어... 괜찮아, 맛있으니까.', 'happy']],
+    [['heroine', '구멍 사이로 너 보인다. ...감자 얼굴 동그랗네.', 'normal'],
+     ['player', '(이건 칭찬인가...?)']],
+  ] },
+  { name: '감자튀김', icon: '🍟', kind: 'special', affection: 5, reactions: [
+    [['heroine', 'AWAWA! 바삭바삭!', 'happy'],
+     ['player', '(...저건 내 사촌인데.)']],
+    [['heroine', '감자인데 맛있어. 이상하다. 너도 튀기면 맛있어?', 'happy'],
+     ['player', '(위험한 질문이다!)']],
+    [['heroine', '케첩 없어? ...없어도 돼. 바삭!', 'happy'],
+     ['narration', '감자는 먼 친척의 명복을 빌었다.']],
+  ] },
 
   // ── 싫어하는 것 (야채) ──
-  { name: '당근', icon: '🥕', kind: 'veggie', affection: -10,
-    lines: [['heroine', '야채잖아!!! AWAWA!!!', 'angry']] },
-  { name: '브로콜리', icon: '🥦', kind: 'veggie', affection: -15,
-    lines: [['heroine', '이건 작은 나무야! 나무 먹는 거 아니야! AWAWA!!', 'angry']] },
-  { name: '양배추', icon: '🥬', kind: 'veggie', affection: -8,
-    lines: [['heroine', '...바스락. 맛없어. 퉤.', 'angry']] },
-  { name: '피망', icon: '🫑', kind: 'veggie', affection: -12,
-    lines: [['heroine', '쓴맛! 배신의 맛! 너 감자 맞아?!', 'angry']] },
-  { name: '양파', icon: '🧅', kind: 'veggie', affection: -10,
-    lines: [['heroine', '눈물 나잖아! 피어싱 녹슬어! AWAWA!', 'angry']] },
+  { name: '당근', icon: '🥕', kind: 'veggie', affection: -10, reactions: [
+    [['heroine', '야채잖아!!! AWAWA!!!', 'angry']],
+    [['heroine', '주황색이라고 과일인 척하지 마! 다 알아!', 'angry']],
+    [['heroine', '나 토끼 아니거든?! 이빨 보여줘?!', 'angry'],
+     ['narration', '{heroine}가 앞니를 드러냈다. 생각보다 날카롭다.']],
+  ] },
+  { name: '브로콜리', icon: '🥦', kind: 'veggie', affection: -15, reactions: [
+    [['heroine', '이건 작은 나무야! 나무 먹는 거 아니야! AWAWA!!', 'angry']],
+    [['heroine', '...이거 머리에 쓰는 거 아니야? 아 먹는 거라고? 싫어!!', 'angry']],
+    [['heroine', '초록색 뭉게뭉게! 최악! 너 오늘 블랙리스트야!', 'angry'],
+     ['player', '(브로콜리는 역시 금지어였다...)']],
+  ] },
+  { name: '양배추', icon: '🥬', kind: 'veggie', affection: -8, reactions: [
+    [['heroine', '...바스락. 맛없어. 퉤.', 'angry']],
+    [['heroine', '종이 씹는 맛이야. 너 날 종이로 보는 거야?', 'angry']],
+    [['heroine', '이건 잎이잖아. 잎은 눕는 데 쓰는 거야. 먹는 거 아니야.', 'angry'],
+     ['narration', '{heroine}는 양배추 위에 드러누웠다.']],
+  ] },
+  { name: '피망', icon: '🫑', kind: 'veggie', affection: -12, reactions: [
+    [['heroine', '쓴맛! 배신의 맛! 너 감자 맞아?!', 'angry']],
+    [['heroine', '속이 텅 비었어. 너랑 똑같네. AWAWA!!', 'angry'],
+     ['player', '(마음에 금이 갔다.)']],
+    [['heroine', '퉤퉤퉤! 입 안에 초록색 맛이 남았어!', 'angry']],
+  ] },
+  { name: '양파', icon: '🧅', kind: 'veggie', affection: -10, reactions: [
+    [['heroine', '눈물 나잖아! 피어싱 녹슬어! AWAWA!', 'angry']],
+    [['heroine', '껍질이 계속 나와... 끝이 없어... 이거 함정이지?!', 'angry']],
+    [['heroine', '흑... 흑... 너 때문에 우는 거 아니야. 양파 때문이야.', 'angry'],
+     ['player', '(그게 더 아프다.)']],
+  ] },
 ];
 
 
@@ -172,6 +225,18 @@ const ACTIONS = {
         ['heroine', '...피어싱까지 하나하나 닦아준 거야?', 'happy'],
         ['heroine', '반짝반짝해. AWAWA ♥', 'happy'],
       ] },
+      { chance: 0.2, affection: 3, lines: [
+        ['heroine', '거품! 거품으로 귀걸이 만들었어! 봐봐!', 'happy'],
+        ['narration', '{heroine}의 귀에 비눗방울이 대롱대롱 매달렸다.'],
+      ] },
+      { chance: 0.2, affection: -3, lines: [
+        ['heroine', '물 너무 뜨거워!! 바위너구리 삶을 셈이야?!', 'angry'],
+        ['player', '(감자 삶는 온도로 맞춰버렸다...)'],
+      ] },
+      { chance: 0.15, affection: 5, lines: [
+        ['heroine', '...너도 씻겨줄게. 흙 잔뜩 묻었잖아.', 'normal'],
+        ['narration', '{heroine}가 감자를 박박 문질렀다. 조금 아프지만 행복했다.'],
+      ] },
     ],
   },
 
@@ -191,6 +256,20 @@ const ACTIONS = {
         ['heroine', '바위 꼭대기 도착! 같이 해바라기하자.', 'happy'],
         ['narration', '둘은 나란히 누워 햇볕을 쬐었다. 따끈따끈.'],
       ] },
+      { chance: 0.2, affection: 4, lines: [
+        ['heroine', '스쿼트 시합! 하나, 둘... 너 그냥 앉아만 있잖아!', 'normal'],
+        ['player', '감자는 원래 앉아 있는 모양이야!'],
+        ['heroine', '...인정. AWAWA!', 'happy'],
+      ] },
+      { chance: 0.2, affection: -3, lines: [
+        ['narration', '감자가 언덕 아래로 굴러가 버렸다. 데굴데굴데굴...'],
+        ['heroine', '어디 가! 운동하다 말고! AWAWA!!', 'angry'],
+      ] },
+      { chance: 0.15, affection: 5, lines: [
+        ['heroine', '바위 사이 점프 보여줄게. 잘 봐!', 'happy'],
+        ['narration', '{heroine}는 바위에서 바위로 폴짝 뛰었다. 피어싱이 반짝였다.'],
+        ['player', '(멋있다...!)'],
+      ] },
     ],
   },
 
@@ -209,6 +288,19 @@ const ACTIONS = {
       ] },
       { chance: 0.2, affection: -3, lines: [
         ['heroine', '글씨 너무 많아! 그림 없어! AWAWA!', 'angry'],
+      ] },
+      { chance: 0.2, affection: 4, lines: [
+        ['heroine', '바위너구리는... 코끼리랑 친척이래! 나 코끼리야!', 'happy'],
+        ['player', '(그럼 엄청 많이 먹겠구나... 조심해야지.)'],
+      ] },
+      { chance: 0.2, affection: 3, lines: [
+        ['heroine', '『피어싱의 역사』 장은 없어? ...없구나.', 'normal'],
+        ['player', '다음엔 그 책 빌려올게!'],
+        ['heroine', '약속했다. AWAWA.', 'happy'],
+      ] },
+      { chance: 0.15, affection: -2, lines: [
+        ['heroine', '여기 감자 요리 레시피 있다. 감자전... 감자조림...', 'normal'],
+        ['player', '(책을 황급히 덮었다.)'],
       ] },
     ],
   },
@@ -336,16 +428,22 @@ const STORY = {
       ['heroine', '...또 왔어? 야채.', 'angry'],
       ['heroine', '오늘도 굴러왔네. 흥.', 'normal'],
       ['heroine', 'awa... (경계 중)', 'normal'],
+      ['heroine', '오늘 야채 냄새 나면 바로 물 거야.', 'angry'],
+      ['heroine', '...어제 그거 아직 안 잊었어.', 'normal'],
     ],
     mid: [
       ['heroine', '어, 감자. 왔어?', 'normal'],
       ['heroine', '오늘은 뭐 맛있는 거 없어?', 'normal'],
       ['heroine', '너 오늘 좀 반질반질하다?', 'happy'],
+      ['heroine', '나 피어싱 하나 바꿨는데. ...눈치챘어?', 'normal'],
+      ['heroine', '감자, 오늘은 굴러오는 소리 듣고 알았어.', 'normal'],
     ],
     high: [
       ['heroine', '감자! 기다렸어! AWAWA!', 'happy'],
       ['heroine', '오늘도 같이 해바라기하자.', 'happy'],
       ['heroine', '...너 오늘 왜 이렇게 늦게 굴러왔어.', 'normal'],
+      ['heroine', '내 바위 옆자리 비워놨어. 너 거야. AWAWA ♥', 'happy'],
+      ['heroine', '감자 싹 났네? ...귀여워. 피어싱 달아줄까?', 'happy'],
     ],
   },
 
@@ -357,6 +455,8 @@ const STORY = {
     ['heroine', '또 이거야? 지루해. awa...', 'angry'],
     ['heroine', '방금 했잖아! 감자는 그것밖에 몰라?', 'angry'],
     ['heroine', '...하품 나와.', 'normal'],
+    ['heroine', '감자는 같은 것만 하는 작물이야? 새로운 걸 해봐!', 'angry'],
+    ['heroine', 'zzz... 아, 또 그거야? zzz...', 'normal'],
   ],
 
   // 하루가 끝날 때

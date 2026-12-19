@@ -401,7 +401,8 @@ async function feedScene() {
   const food = menu[idx];
   await say('player', fill(act.giveLine, { food: food.name }));
   changeAffection(food.affection);
-  await playLines(food.lines);
+  // reactions(반응 여러 개)가 있으면 그중 하나를 랜덤으로, 없으면 lines를 그대로
+  await playLines(food.reactions ? pick(food.reactions) : food.lines);
   state.fedToday++;
 }
 
