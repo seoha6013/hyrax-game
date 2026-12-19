@@ -1,0 +1,303 @@
+/* =====================================================================
+   style.css — 화면의 모양 (색, 크기, 위치, 애니메이션)
+   자주 고칠 만한 곳:
+     - 색: 아래 :root 의 변수들
+     - 바위너구리 크기/위치: #heroine-wrap
+     - 대사창 크기: #dialog
+   크기 단위 em = 화면 크기에 비례하는 글자 크기 (창 크기를 바꿔도 비율 유지)
+   ===================================================================== */
+
+:root {
+  --ink: #2b1a0e;          /* 테두리/글자 색 */
+  --paper: #fff6e8;        /* 대사창 바탕색 */
+  --heart: #ff5c8a;        /* 호감도 게이지 색 */
+  --rival: #b0476f;        /* 라이벌 게이지 색 */
+  --accent: #ffcf4a;       /* 버튼 강조 색 */
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body { margin: 0; height: 100%; background: #20141f; }
+body {
+  display: flex; align-items: center; justify-content: center;
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color: var(--ink);
+  user-select: none;
+}
+
+/* 게임 화면: 16:9 비율로 창에 꽉 맞춤 */
+#game {
+  --w: min(100vw, 1280px, 177.78vh);
+  position: relative;
+  width: var(--w);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  font-size: calc(var(--w) / 52);
+  background: #f6c89f;
+  cursor: pointer;
+}
+
+#bg, #popups, #fx { position: absolute; inset: 0; }
+#popups, #fx { pointer-events: none; }
+.art, .char img, #bg img, #portrait img, #title-art img {
+  width: 100%; height: 100%; display: block; object-fit: contain;
+}
+#bg img { object-fit: cover; }
+
+/* ---------- 캐릭터 ---------- */
+#heroine-wrap {
+  position: absolute;
+  left: 50%; bottom: -4%;
+  height: 86%;                 /* ← 바위너구리 크기 */
+  aspect-ratio: 400 / 450;
+  transform: translateX(-50%);
+}
+#heroine { width: 100%; height: 100%; transform-origin: bottom center; }
+
+#rival {
+  position: absolute;
+  left: 5%; bottom: 28%;      /* 라이벌은 왼쪽에서 등장 */
+  height: 48%;
+  aspect-ratio: 200 / 270;
+  opacity: 0;
+  transform: translateX(-60%) rotate(-8deg);
+  transition: opacity .4s, transform .5s cubic-bezier(.3, 1.6, .5, 1);
+}
+#rival.show { opacity: 1; transform: rotate(4deg); }
+
+/* 애니메이션: 기쁨(통통) / 화남(부들부들) */
+.anim-bounce { animation: bounce .5s ease; }
+.anim-shake  { animation: shake .45s linear; }
+@keyframes bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-6%) scale(1.03, .97); }
+  60% { transform: translateY(0) scale(.97, 1.03); }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-2%) rotate(-1.5deg); }
+  40% { transform: translateX(2%) rotate(1.5deg); }
+  60% { transform: translateX(-1.5%) rotate(-1deg); }
+  80% { transform: translateX(1.5%); }
+}
+
+/* ---------- 상태창 (HUD) ---------- */
+#hud {
+  position: absolute; left: 2%; top: 3%;
+  width: 34%;
+  padding: .6em .9em;
+  background: rgba(255, 246, 232, .9);
+  border: .18em solid var(--ink);
+  border-radius: .8em .3em 1em .4em;
+  transform: rotate(-1deg);
+  font-size: .85em;
+  cursor: default;
+}
+.gauge-row { display: flex; align-items: center; gap: .5em; margin-bottom: .35em; }
+.gauge-row .label { width: 5.2em; font-weight: 800; white-space: nowrap; }
+.gauge-row b { width: 2em; text-align: right; }
+.bar {
+  position: relative; flex: 1; height: 1em;
+  background: #fff; border: .14em solid var(--ink); border-radius: .5em;
+  overflow: hidden;
+}
+.fill { height: 100%; width: 0; background: var(--heart); transition: width .6s ease; }
+.rival-fill { background: var(--rival); }
+.goal { position: absolute; top: 0; bottom: 0; width: .18em; background: var(--ink); opacity: .55; }
+#day-info, #stats { margin-top: .2em; font-weight: 700; }
+#stats { font-size: .9em; opacity: .85; }
+
+/* ---------- 행동 버튼 ---------- */
+#actions {
+  position: absolute; right: 2%; top: 4%;
+  display: flex; flex-direction: column; gap: .5em;
+  opacity: .35; pointer-events: none;
+  transition: opacity .3s;
+}
+#actions.active { opacity: 1; pointer-events: auto; }
+.action-btn {
+  display: flex; align-items: center; gap: .4em;
+  width: 8.5em; padding: .45em .7em;
+  font: inherit; font-weight: 800; font-size: 1em;
+  background: var(--accent); color: var(--ink);
+  border: .16em solid var(--ink); border-radius: .9em .3em .8em .4em;
+  box-shadow: .18em .2em 0 var(--ink);
+  cursor: pointer;
+  position: relative;
+}
+.action-btn:nth-child(2) { transform: rotate(1.2deg); background: #9fd8ff; }
+.action-btn:nth-child(3) { transform: rotate(-1deg); background: #b6f0a0; }
+.action-btn:nth-child(4) { transform: rotate(.8deg); background: #e5c3ff; }
+.action-btn:hover:not(:disabled) { filter: brightness(1.08); translate: 0 -.1em; }
+.action-btn:disabled { filter: grayscale(1); opacity: .6; cursor: not-allowed; }
+.action-btn .icon { font-size: 1.3em; }
+.action-btn .sub { position: absolute; right: .5em; bottom: -.1em; font-size: .6em; }
+
+/* ---------- 선택지 ---------- */
+#choices {
+  position: absolute; left: 50%; top: 18%;
+  transform: translateX(-50%);
+  width: 52%;
+  display: flex; flex-direction: column; gap: .6em;
+  z-index: 5;
+}
+.choice {
+  font: inherit; font-weight: 700; text-align: left;
+  padding: .7em 1em;
+  background: rgba(255, 246, 232, .97);
+  border: .16em solid var(--ink);
+  border-radius: .4em 1em .5em .9em;
+  box-shadow: .2em .22em 0 var(--ink);
+  transform: rotate(var(--tilt, 0deg));
+  cursor: pointer;
+  color: var(--ink);
+}
+.choice:hover { background: var(--accent); }
+
+/* ---------- 대사창 ---------- */
+#dialog {
+  position: absolute; left: 3%; right: 3%; bottom: 3%;
+  height: 26%;                 /* ← 대사창 높이 */
+  padding: 1.3em 1.6em 1em;
+  background: var(--paper);
+  border: .2em solid var(--ink);
+  border-radius: 1.2em .4em 1.4em .6em;
+  box-shadow: .25em .3em 0 rgba(43, 26, 14, .5);
+  z-index: 4;
+}
+#speaker-name {
+  position: absolute; top: -1.1em; left: 1.4em;
+  padding: .15em .9em;
+  font-weight: 900;
+  background: var(--heart); color: #fff;
+  border: .16em solid var(--ink);
+  border-radius: .6em .2em .7em .3em;
+  transform: rotate(-2deg);
+}
+/* 말하는 사람별 이름표 색 */
+#dialog.sp-player  #speaker-name { background: #c9a066; }
+#dialog.sp-goguma  #speaker-name { background: var(--rival); }
+#dialog.sp-corn    #speaker-name { background: #e0a800; }
+#dialog.sp-narration #dialog-text { font-style: italic; opacity: .85; }
+
+#portrait {
+  position: absolute; left: .6em; bottom: .4em;
+  width: 5.5em; height: 5.5em;
+  display: none;
+}
+#dialog.has-portrait #portrait { display: block; }
+#dialog.has-portrait #dialog-text { padding-left: 5.6em; }
+#dialog-text { font-size: 1.15em; line-height: 1.6; white-space: pre-wrap; }
+#next-mark {
+  position: absolute; right: 1.2em; bottom: .6em;
+  animation: blink 1s infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ---------- 팝업 (울음소리, +숫자) ---------- */
+.popup {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-weight: 900;
+  white-space: nowrap;
+  animation: floatUp 1.7s ease-out forwards;
+  z-index: 6;
+}
+@keyframes floatUp {
+  0%   { opacity: 0; transform: translate(-50%, -30%) scale(.6) rotate(-6deg); }
+  15%  { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(3deg); }
+  75%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -160%) scale(1) rotate(-2deg); }
+}
+.cry {
+  font-size: 2.8em;
+  color: #fff;
+  -webkit-text-stroke: .06em var(--ink);
+  paint-order: stroke fill;
+  letter-spacing: .04em;
+}
+.cry-happy { color: #ff7eb6; }
+.cry-angry { color: #ff4d4d; font-size: 3.3em; }
+.cry-normal { color: #fff; font-size: 2.2em; }
+.delta { font-size: 1.6em; -webkit-text-stroke: .04em #fff; paint-order: stroke fill; }
+.delta.up { color: #e8336b; }
+.delta.down { color: #4a2bd0; }
+.delta.stat { color: #2f7d22; font-size: 1.3em; }
+.delta.rival { color: var(--rival); }
+.heart-fx { font-size: 2.5em; color: var(--heart); animation-duration: 2.2s; }
+
+/* ---------- DAY 배너 ---------- */
+#banner {
+  position: absolute; left: 50%; top: 38%;
+  transform: translate(-50%, -50%) rotate(-4deg);
+  font-size: 4em; font-weight: 900;
+  color: #fff; -webkit-text-stroke: .05em var(--ink); paint-order: stroke fill;
+  opacity: 0; pointer-events: none; z-index: 7;
+}
+#banner.show { animation: banner 1.3s ease forwards; }
+@keyframes banner {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(-4deg) scale(.5); }
+  25%, 70% { opacity: 1; transform: translate(-50%, -50%) rotate(-4deg) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(-4deg) scale(1.2); }
+}
+
+/* ---------- 화면 효과 ---------- */
+#fx { z-index: 8; }
+.fx-flash { animation: fxFlash .5s; }
+.fx-bite  { animation: fxBite .7s; }
+.fx-eaten { animation: fxEaten 3s forwards; }
+@keyframes fxFlash { 0% { background: #fff; } 100% { background: transparent; } }
+@keyframes fxBite  { 0%, 40% { background: rgba(220, 20, 40, .55); } 100% { background: transparent; } }
+@keyframes fxEaten {
+  0% { background: rgba(220, 20, 40, .7); }
+  30% { background: #000; }
+  100% { background: rgba(0, 0, 0, .75); }
+}
+
+/* ---------- 타이틀 / 엔딩 ---------- */
+.overlay {
+  position: absolute; inset: 0;
+  display: none; align-items: center; justify-content: center;
+  z-index: 10; cursor: default;
+}
+.overlay.show { display: flex; }
+#title-screen { background: linear-gradient(160deg, #ffb3a7, #ffd59e 55%, #c8e6a0); gap: 3%; }
+#title-art { width: 36%; aspect-ratio: 400 / 450; transform: rotate(-3deg); }
+.title-text { text-align: center; }
+.title-sub { font-weight: 800; font-size: 1.2em; transform: rotate(-2deg); color: #b0305a; }
+h1 {
+  margin: .3em 0 .6em;
+  font-size: 3.2em; line-height: 1.15;
+  color: #fff; -webkit-text-stroke: .05em var(--ink); paint-order: stroke fill;
+  transform: rotate(1.5deg);
+}
+.big-btn {
+  font: inherit; font-size: 1.4em; font-weight: 900;
+  padding: .5em 1.6em;
+  background: var(--accent); color: var(--ink);
+  border: .15em solid var(--ink); border-radius: 1em .4em 1em .5em;
+  box-shadow: .2em .22em 0 var(--ink);
+  cursor: pointer;
+}
+.big-btn:hover { filter: brightness(1.08); }
+.hint { margin-top: 1em; font-size: .85em; opacity: .7; }
+
+#ending-screen { background: rgba(20, 10, 20, .55); }
+.ending-box {
+  text-align: center;
+  padding: 1.5em 3em;
+  background: var(--paper);
+  border: .2em solid var(--ink);
+  border-radius: 1.4em .5em 1.6em .6em;
+  transform: rotate(-1.5deg);
+  animation: pop .5s cubic-bezier(.3, 1.6, .5, 1);
+}
+@keyframes pop { from { transform: scale(.4) rotate(-8deg); opacity: 0; } }
+#ending-title { margin: 0; font-size: 2.6em; }
+#ending-sub { font-size: 1.6em; font-weight: 800; margin-top: .2em; }
+#ending-desc { opacity: .75; }
+.end-happy  #ending-title { color: var(--heart); }
+.end-goguma #ending-title { color: var(--rival); }
+.end-eaten  #ending-title { color: #c0182a; }
+.end-eaten { background: rgba(0, 0, 0, .8); }

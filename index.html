@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AWAWA! 바위너구리의 최애 구황작물</title>
+  <meta name="claude:search" content="A comedic visual-novel dating sim where you play a potato trying to win over a pierced hyrax girl who hates vegetables. Feed, wash, exercise and study over seven days, raise her affection gauge, and fend off sweet potato and corn rivals. Hand-drawn, deliberately crooked Picasso-style SVG art with a dialogue box, choices, and three endings.">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!--
+    화면 구조 (아래에 있을수록 화면에서 위에 겹쳐 보임)
+    배경 → 바위너구리 → 라이벌 → 상태창 → 행동버튼 → 선택지 → 대사창 → 팝업 → 타이틀/엔딩
+    각 요소의 모양은 css/style.css, 움직임은 js/game.js에서 정해요.
+  -->
+  <div id="game">
+    <div id="bg"></div>
+
+    <!-- 히로인 (가운데) -->
+    <div id="heroine-wrap"><div id="heroine" class="char"></div></div>
+
+    <!-- 라이벌 (오른쪽에서 등장) -->
+    <div id="rival" class="char"></div>
+
+    <!-- 상태창 (왼쪽 위) -->
+    <div id="hud">
+      <div class="gauge-row">
+        <span class="label">♥ 호감도</span>
+        <div class="bar"><div id="aff-fill" class="fill"></div><div id="aff-goal" class="goal" title="해피엔딩 기준"></div></div>
+        <b id="aff-num">0</b>
+      </div>
+      <div class="gauge-row" id="rival-gauge" hidden>
+        <span class="label" id="rival-label">라이벌</span>
+        <div class="bar"><div id="rival-fill" class="fill rival-fill"></div></div>
+        <b id="rival-num">0</b>
+      </div>
+      <div id="day-info"></div>
+      <div id="stats"></div>
+    </div>
+
+    <!-- 행동 버튼 4개 (오른쪽) — 버튼은 game.js가 data.js의 ACTIONS를 보고 만들어요 -->
+    <div id="actions"></div>
+
+    <!-- 선택지 (가운데) -->
+    <div id="choices" hidden></div>
+
+    <!-- 대사창 (아래) -->
+    <div id="dialog">
+      <div id="speaker-name"></div>
+      <div id="portrait"></div>
+      <div id="dialog-text"></div>
+      <div id="next-mark">▼</div>
+    </div>
+
+    <div id="popups"></div>
+    <div id="banner"></div>
+    <div id="fx"></div>
+
+    <!-- 타이틀 화면 -->
+    <div id="title-screen" class="overlay show">
+      <div id="title-art"></div>
+      <div class="title-text">
+        <div class="title-sub">AWAWA! ~감자의 연애 대작전~</div>
+        <h1>바위너구리의<br>최애 구황작물</h1>
+        <button id="start-btn" class="big-btn">시작하기</button>
+        <div class="hint">클릭 / 스페이스 / 엔터로 대사 넘기기</div>
+      </div>
+    </div>
+
+    <!-- 엔딩 화면 -->
+    <div id="ending-screen" class="overlay">
+      <div class="ending-box">
+        <h2 id="ending-title"></h2>
+        <div id="ending-sub"></div>
+        <p id="ending-desc"></p>
+        <button id="restart-btn" class="big-btn">다시 하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 순서 중요: 데이터 → 그림 → 게임 엔진 -->
+  <script src="js/data.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
