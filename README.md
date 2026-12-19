@@ -8,15 +8,19 @@
 |---|---|---|
 | `js/data.js` ★ | 대사, 음식, 호감도 수치, 이미지 경로, 엔딩 대사 | **거의 모든 수정은 여기서** |
 | `js/art.js` | 내장 피카소풍 SVG 그림 | 내장 그림 자체를 손보고 싶을 때 |
+| `js/sound.js` | 내장 8비트 효과음·배경음악 | 내장 소리의 높이·멜로디를 바꾸고 싶을 때 |
 | `js/game.js` | 게임 규칙 (진행 순서, 엔딩 판정) | 새 시스템을 추가하고 싶을 때 |
 | `css/style.css` | 색, 크기, 위치, 애니메이션 | 화면 모양을 바꾸고 싶을 때 |
 | `index.html` | 화면 뼈대 | 거의 안 건드려도 됨 |
 | `images/` | 내 그림을 넣는 폴더 | — |
+| `sounds/` | 내 소리 파일을 넣는 폴더 | — |
 
 ## 자주 하는 수정
 
 - **내 그림으로 교체**: 그림을 `images/`에 넣고 `data.js`의 `IMAGES`에 경로를 적으세요.
   예: `happy: 'images/hyrax_happy.png'`. 비워두면 내장 그림이 나와요.
+- **내 소리로 교체**: 소리 파일을 `sounds/`에 넣고 `data.js`의 `SOUND_FILES`에 경로를 적으세요.
+  음량·배경음악 끄기는 `SOUND_SETTINGS`. 게임 화면 위쪽 🔊 버튼으로도 끌 수 있어요.
 - **난이도**: `data.js`의 `SETTINGS`에서 `startAffection`, `happyEndingMin`, `biteLimit`, `repeatPenalty`
 - **게임 길이**: `SETTINGS.totalDays`, `SETTINGS.actionsPerDay`
 - **음식 추가**: `FOODS` 목록에 한 줄 복사해서 이름, 이모지, 수치만 바꾸면 끝

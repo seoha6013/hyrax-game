@@ -301,3 +301,18 @@ h1 {
 .end-goguma #ending-title { color: var(--rival); }
 .end-eaten  #ending-title { color: #c0182a; }
 .end-eaten { background: rgba(0, 0, 0, .8); }
+
+/* ---------- 소리 버튼 (상태창 오른쪽) ---------- */
+#sound-btn {
+  position: absolute; left: 37.5%; top: 3%;
+  z-index: 11;                 /* 타이틀·엔딩 화면 위에도 보이게 */
+  width: 2.2em; height: 2.2em;
+  font-size: 1em; line-height: 1;
+  background: var(--paper);
+  border: .16em solid var(--ink); border-radius: 50% 40% 55% 45%;
+  box-shadow: .12em .14em 0 var(--ink);
+  transform: rotate(-4deg);
+  cursor: pointer;
+}
+#sound-btn:hover { filter: brightness(1.08); }
+#sound-btn.muted { opacity: .6; }

@@ -14,6 +14,8 @@
      9. 라이벌 이벤트
     10. 하루 흐름 → 엔딩 (gameLoop) ★ 게임 전체 순서는 여기
     11. 시작 버튼 연결
+
+   소리는 js/sound.js에 있고, 여기서는 Sound.play('이름')으로 필요한 순간에 불러요.
    ===================================================================== */
 
 
@@ -125,6 +127,7 @@ function animate(node, cls) {
 function showRival(key) {
   ui.rival.innerHTML = artHTML(key);
   ui.rival.classList.add('show');
+  Sound.play('rival');           // 둥- 둥!
   state.metRivals[key] = true;
   updateHUD();
 }
@@ -152,11 +155,13 @@ function cry(mood) {
   const x = 38 + Math.random() * 24 + '%';
   const y = 10 + Math.random() * 12 + '%';
   popup(pick(list), 'cry cry-' + mood, x, y);
+  Sound.play('cry_' + mood);     // 아와와 목소리
 }
 
 // 화면 효과: 'flash' | 'bite' | 'eaten' | 'hearts'
 function doEffect(name) {
   if (name === 'hearts') {
+    Sound.play('hearts');
     for (let i = 0; i < 14; i++) {
       setTimeout(() => popup('♥', 'heart-fx', Math.random() * 100 + '%', 60 + Math.random() * 30 + '%'), i * 90);
     }
@@ -165,6 +170,8 @@ function doEffect(name) {
   ui.fx.className = '';
   void ui.fx.offsetWidth;
   ui.fx.className = 'fx-' + name;
+  if (name === 'eaten') Sound.stopBgm();  // 먹힐 땐 음악이 뚝 끊김
+  Sound.play(name);              // 'bite' → 콱!, 'eaten' → 와작와작
   if (name === 'bite' || name === 'eaten') animate(ui.game, 'anim-shake');
 }
 
@@ -174,6 +181,7 @@ async function showBanner(text) {
   ui.banner.classList.remove('show');
   void ui.banner.offsetWidth;
   ui.banner.classList.add('show');
+  Sound.play('banner');
   await sleep(1300);
 }
 
@@ -230,6 +238,7 @@ function say(speaker, text, face) {
     timer = setInterval(() => {
       i++;
       ui.text.textContent = full.slice(0, i);
+      if (full[i - 1] !== ' ') Sound.blip(speaker); // 타이핑 소리 (말하는 캐릭터마다 다름)
       if (i >= full.length) finish();
     }, SETTINGS.typingSpeed);
     advance = finish; // 타이핑 중에 클릭하면 → 한 번에 다 보여주기
@@ -257,6 +266,7 @@ function choose(options) {
       b.textContent = fill(opt.text);
       b.style.setProperty('--tilt', (Math.random() * 2.4 - 1.2).toFixed(2) + 'deg'); // 삐뚤빼뚤
       b.onclick = () => {
+        Sound.play('select');
         ui.choices.hidden = true;
         resolve(idx);
       };
@@ -269,11 +279,12 @@ function choose(options) {
 // 화면 아무 데나 클릭 / 스페이스 / 엔터 → 대사 넘기기
 ui.game.addEventListener('click', (e) => {
   if (e.target.closest('button')) return; // 버튼 클릭은 제외
-  if (advance) advance();
+  if (advance) { Sound.play('click'); advance(); }
 });
 document.addEventListener('keydown', (e) => {
   if ((e.key === ' ' || e.key === 'Enter') && advance) {
     e.preventDefault();
+    Sound.play('click');
     advance();
   }
 });
@@ -287,11 +298,13 @@ function changeAffection(delta) {
   state.affection = clamp(state.affection + delta, 0, SETTINGS.maxAffection);
   if (delta > 0) {
     setFace('happy');
+    Sound.play('up');               // 띠리링
     animate(ui.heroine, 'anim-bounce');
     cry('happy');
     popup(`♥ +${delta}`, 'delta up', '50%', '42%');
   } else {
     setFace('angry');
+    Sound.play('down');             // 뿌우웅
     animate(ui.heroine, 'anim-shake');
     cry('angry');
     popup(`💔 ${delta}`, 'delta down', '50%', '42%');
@@ -302,6 +315,7 @@ function changeAffection(delta) {
 
 function gainStat(stat, amount) {
   state.stats[stat] += amount;
+  Sound.play('stat');
   popup(`${STAT_NAMES[stat]} +${amount}`, 'delta stat', '24%', '50%');
   updateHUD();
 }
@@ -358,7 +372,7 @@ function buildActionButtons() {
     b.className = 'action-btn';
     b.dataset.action = key;
     b.innerHTML = `<span class="icon">${act.icon}</span><span class="label">${act.label}</span><span class="sub"></span>`;
-    b.onclick = () => { if (actionResolver && !b.disabled) actionResolver(key); };
+    b.onclick = () => { if (actionResolver && !b.disabled) { Sound.play('select'); actionResolver(key); } };
     ui.actions.appendChild(b);
   }
 }
@@ -444,7 +458,10 @@ async function rivalScene() {
   // 스탯 조건이 있으면 검사
   const ok = !c.need || state.stats[c.need.stat] >= c.need.min;
   const res = ok ? c.success : (c.fail || c.success);
-  if (c.need) popup(ok ? '성공!' : '실패...', ok ? 'delta up' : 'delta down', '50%', '55%');
+  if (c.need) {
+    popup(ok ? '성공!' : '실패...', ok ? 'delta up' : 'delta down', '50%', '55%');
+    Sound.play(ok ? 'success' : 'fail');
+  }
 
   changeAffection(res.affection);
   changeRival(key, res.rival);
@@ -505,6 +522,7 @@ function decideEnding() {
 async function endingScene(kind) {
   const e = ENDINGS[kind];
   ui.actions.classList.remove('active');
+  Sound.stopBgm();               // 엔딩에선 배경음악 끄기
   setFace('normal');
   await playLines(e.lines);
   hideRival();
@@ -513,6 +531,7 @@ async function endingScene(kind) {
   ui.endingDesc.textContent =
     `최종 호감도 ${state.affection} · ${RIVALS[SETTINGS.endingRival].name} ${state.rivals[SETTINGS.endingRival]} · 물린 횟수 ${state.bites}`;
   ui.ending.className = 'overlay show end-' + kind;
+  Sound.play('end_' + kind);     // 엔딩 음악
 }
 
 
@@ -522,7 +541,19 @@ function init() {
   ui.titleArt.innerHTML = artHTML('heroine', 'happy');
   buildActionButtons();
 
+  // 소리 버튼: 누를 때마다 켜기/끄기
+  const soundBtn = $('sound-btn');
+  const showMute = () => {
+    soundBtn.textContent = Sound.isMuted() ? '🔇' : '🔊';
+    soundBtn.classList.toggle('muted', Sound.isMuted());
+  };
+  showMute();
+  soundBtn.onclick = () => { Sound.unlock(); Sound.toggleMute(); showMute(); };
+
   ui.startBtn.onclick = () => {
+    Sound.unlock();               // 첫 클릭에 소리 장치 켜기 (브라우저 규칙)
+    Sound.play('select');
+    Sound.startBgm();
     ui.title.classList.remove('show');
     state = newState();
     currentFace = '';
