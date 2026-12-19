@@ -124,7 +124,10 @@ const Sound = (() => {
     // 엔딩 음악 (짧은 징글)
     end_happy:  () => { arp([523, 659, 784, 1047, 0, 1319], 0.14, { type: 'triangle', vol: 0.16, len: 0.3 });
                         [523, 659, 784].forEach((f) => tone(f, 1.4, { type: 'sine', vol: 0.08, delay: 0.85 })); },
-    end_goguma: () => arp([440, 415, 392, 330, 0, 294], 0.28, { type: 'triangle', vol: 0.15, len: 0.45 }),
+    end_bad:    () => arp([440, 415, 392, 330, 0, 294], 0.28, { type: 'triangle', vol: 0.15, len: 0.45 }),
+    end_good:   () => arp([392, 494, 587, 0, 523, 659], 0.16, { type: 'triangle', vol: 0.15, len: 0.35 }),
+    secret:     () => { arp([784, 988, 1175, 1568, 1976], 0.06, { type: 'sine', vol: 0.12 });   // 🥚 띠링띠링~
+                        arp([1568, 1976, 2349], 0.08, { type: 'square', vol: 0.04, delay: 0.35 }); },
     end_eaten:  () => arp([196, 185, 175, 131], 0.35, { type: 'sawtooth', vol: 0.1, len: 0.6 }),
   };
 

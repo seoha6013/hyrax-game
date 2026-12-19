@@ -11,7 +11,7 @@
      6. 대사창 (say: 한 줄 말하기 / choose: 선택지 / playLines: 여러 줄)
      7. 호감도·스탯 변경
      8. 행동 4개 (밥/씻기/운동/공부)
-     9. 라이벌 이벤트
+     9. 라이벌 · 랜덤 사건 · 이스터에그 · 엔딩 수집
     10. 하루 흐름 → 엔딩 (gameLoop) ★ 게임 전체 순서는 여기
     11. 시작 버튼 연결
 
@@ -58,6 +58,11 @@ function newState() {
     bites: 0,          // 물린 횟수
     hitZero: false,    // 방금 호감도가 0이 됐는지
     lastAction: null,  // 바로 전에 한 행동 (같은 행동 반복 체크)
+    foodCounts: {},    // 음식별로 준 횟수 (countReactions 용)
+    trueCookies: 0,    // 트루 엔딩용 음식(피어싱 쿠키)을 준 횟수
+    seenEvents: {},    // 이번 판에 이미 일어난 랜덤 사건
+    pokes: 0,          // 🥚 바위너구리를 찌른 횟수
+    secretFound: false,// 🥚 비밀 단어를 찾았는지
   };
 }
 
@@ -340,6 +345,15 @@ async function checkBite() {
   return false;
 }
 
+// 만나본 라이벌 중 점수가 가장 높은 라이벌 이름 (아무도 안 만났으면 null)
+function topRival() {
+  let best = null;
+  for (const k in state.metRivals) {
+    if (!best || state.rivals[k] > state.rivals[best]) best = k;
+  }
+  return best;
+}
+
 // 화면 위쪽 상태창(HUD) 새로 그리기
 function updateHUD() {
   const max = SETTINGS.maxAffection;
@@ -347,11 +361,14 @@ function updateHUD() {
   ui.affNum.textContent = state.affection;
   ui.affGoal.style.left = (SETTINGS.happyEndingMin / max) * 100 + '%';
 
-  const rk = SETTINGS.endingRival;
-  ui.rivalGauge.hidden = !state.metRivals[rk];
-  ui.rivalLabel.textContent = `${RIVALS[rk].icon} ${RIVALS[rk].name}`;
-  ui.rivalFill.style.width = (state.rivals[rk] / max) * 100 + '%';
-  ui.rivalNum.textContent = state.rivals[rk];
+  // 라이벌 게이지: 만나본 라이벌 중 점수가 제일 높은 라이벌을 보여줌
+  const rk = topRival();
+  ui.rivalGauge.hidden = !rk;
+  if (rk) {
+    ui.rivalLabel.textContent = `${RIVALS[rk].icon} ${RIVALS[rk].name}`;
+    ui.rivalFill.style.width = (state.rivals[rk] / max) * 100 + '%';
+    ui.rivalNum.textContent = state.rivals[rk];
+  }
 
   const dots = '●'.repeat(state.actionsLeft) + '○'.repeat(SETTINGS.actionsPerDay - state.actionsLeft);
   const bites = state.bites ? ` · 🦷 ${state.bites}/${SETTINGS.biteLimit}` : '';
@@ -417,8 +434,13 @@ async function feedScene() {
   const food = menu[idx];
   await say('player', fill(act.giveLine, { food: food.name }));
   changeAffection(food.affection);
-  // reactions(반응 여러 개)가 있으면 그중 하나를 랜덤으로, 없으면 lines를 그대로
-  await playLines(food.reactions ? pick(food.reactions) : food.lines);
+  const count = (state.foodCounts[food.name] || 0) + 1;   // 이 음식을 몇 번째 주는지
+  state.foodCounts[food.name] = count;
+  if (food.trueEndFood) state.trueCookies++;
+  // 반응 고르기: ① N번째 특별 반응 → ② 여러 반응 중 랜덤 → ③ lines
+  const special = food.countReactions && food.countReactions[count];
+  if (special) Sound.play('secret');
+  await playLines(special || (food.reactions ? pick(food.reactions) : food.lines));
   state.fedToday++;
 }
 
@@ -443,32 +465,138 @@ async function runAction(key) {
 }
 
 
-/* ---------- 9. 라이벌 이벤트 ---------- */
-async function rivalScene() {
-  let key = RIVAL_SCHEDULE[state.day];
-  if (!key && state.day > 1 && Math.random() < SETTINGS.randomRivalChance) {
-    key = pick(Object.keys(RIVALS));
-  }
-  if (!key) return;
+/* ---------- 9. 라이벌 · 랜덤 사건 ---------- */
 
-  const r = RIVALS[key];
-  showRival(key);
-  await playLines(r.intro);
+// 조건 검사: need가 없으면 통과. stat이 'affection'이면 호감도로 검사
+function meetsNeed(need) {
+  if (!need) return true;
+  const value = need.stat === 'affection' ? state.affection : state.stats[need.stat];
+  return value >= need.min;
+}
 
-  const idx = await choose(r.choices);
-  const c = r.choices[idx];
-  // 스탯 조건이 있으면 검사
-  const ok = !c.need || state.stats[c.need.stat] >= c.need.min;
+// 선택지 띄우고 결과 처리 (라이벌·사건 공통). count를 주면 그 개수만 랜덤으로 뽑아서 보여줌
+async function runChoices(pool, rivalKey, count) {
+  const options = count ? shuffle(pool).slice(0, count) : pool;
+  const c = options[await choose(options)];
+  const ok = meetsNeed(c.need);
   const res = ok ? c.success : (c.fail || c.success);
   if (c.need) {
     popup(ok ? '성공!' : '실패...', ok ? 'delta up' : 'delta down', '50%', '55%');
     Sound.play(ok ? 'success' : 'fail');
   }
-
-  changeAffection(res.affection);
-  changeRival(key, res.rival);
+  changeAffection(res.affection || 0);
+  if (rivalKey) changeRival(rivalKey, res.rival || 0);
   await playLines(res.lines);
+}
+
+// 라이벌 등장 (등장했으면 true)
+async function rivalScene() {
+  let key = RIVAL_SCHEDULE[state.day];
+  if (!key && state.day > 1 && Math.random() < SETTINGS.randomRivalChance) {
+    const unmet = Object.keys(RIVALS).filter((k) => !state.metRivals[k]);
+    key = pick(unmet.length ? unmet : Object.keys(RIVALS));   // 안 만난 라이벌 우선
+  }
+  if (!key) return false;
+
+  const r = RIVALS[key];
+  showRival(key);
+  await playLines(r.intros ? pick(r.intros) : r.intro);   // 등장 대사 중 하나 랜덤
+  await runChoices(r.choices, key, r.choiceCount || 3);
   hideRival();
+  return true;
+}
+
+// 랜덤 사건 (라이벌이 안 나온 날)
+async function eventScene() {
+  if (state.day <= 1 || Math.random() >= SETTINGS.randomEventChance) return;
+  const pool = EVENTS.filter((ev) => !state.seenEvents[ev.id]);   // 아직 안 본 사건만
+  if (!pool.length) return;
+  const ev = pick(pool);
+  state.seenEvents[ev.id] = true;
+  await playLines(ev.intro);
+  await runChoices(ev.choices, null);
+}
+
+
+/* ---------- 9-1. 이스터에그 🥚 ---------- */
+
+// 말풍선 팝업 (찌르기 반응 등)
+function bubble(text) {
+  popup(text, 'bubble', 50 + (Math.random() * 10 - 5) + '%', 30 + Math.random() * 8 + '%');
+}
+
+// ① 행동 고르는 중에 바위너구리 찌르기
+function onPoke() {
+  if (!state || !ui.actions.classList.contains('active')) return;  // 행동 고를 때만
+  state.pokes++;
+  const entry = EASTER.pokes[state.pokes];
+  if (entry) {
+    const [text, face] = entry;
+    setFace(face);
+    bubble(text);
+    Sound.play('cry_' + face);
+  } else {
+    const face = state.pokes >= 5 ? 'angry' : 'normal';
+    setFace(face);
+    cry(face);
+  }
+  animate(ui.heroine, state.pokes >= 5 ? 'anim-shake' : 'anim-bounce');
+  if (state.pokes === EASTER.pokeRewardAt) {
+    Sound.play('secret');
+    changeAffection(EASTER.pokeReward);
+    doEffect('hearts');
+  }
+}
+
+// ② 비밀 단어 타이핑
+let typed = '';
+function onSecretKey(e) {
+  if (!state || state.secretFound || e.key.length !== 1) return;
+  const word = EASTER.secretWord;
+  typed = (typed + e.key.toLowerCase()).slice(-word.length);
+  if (typed !== word) return;
+  state.secretFound = true;
+  Sound.play('secret');
+  bubble(EASTER.secretWordText);
+  changeAffection(EASTER.secretWordReward);
+  doEffect('hearts');
+}
+
+// ③ 타이틀 화면 바위너구리 클릭
+let titleClicks = 0;
+function onTitleClick() {
+  Sound.unlock();
+  titleClicks++;
+  const faces = ['happy', 'angry', 'normal'];
+  const face = faces[Math.floor(titleClicks / EASTER.titleClicks) % faces.length];
+  ui.titleArt.innerHTML = artHTML('heroine', face);
+  Sound.play('cry_' + face);
+  animate(ui.titleArt, face === 'angry' ? 'anim-shake' : 'anim-bounce');
+}
+
+
+/* ---------- 9-2. 엔딩 수집 (브라우저에 기억) ---------- */
+const SEEN_KEY = 'hyrax-endings';
+function loadSeen() {
+  try { return JSON.parse(localStorage.getItem(SEEN_KEY)) || {}; } catch (e) { return {}; }
+}
+function saveSeen(kind) {
+  const seen = loadSeen();
+  seen[kind] = true;
+  try { localStorage.setItem(SEEN_KEY, JSON.stringify(seen)); } catch (e) {}
+}
+// 엔딩 목록을 칩 모양으로 그리기 (못 본 엔딩은 ???)
+function renderCollection(el, current) {
+  const seen = loadSeen();
+  const keys = Object.keys(ENDINGS);
+  const count = keys.filter((k) => seen[k]).length;
+  el.innerHTML = `<div class="col-title">엔딩 수집 ${count} / ${keys.length}</div>` +
+    keys.map((k) => {
+      const e = ENDINGS[k];
+      const icon = [...e.title][0];                 // 제목 맨 앞 이모지
+      if (!seen[k]) return `<span class="chip">❔ ???</span>`;
+      return `<span class="chip seen${k === current ? ' now' : ''}">${icon} ${e.subtitle}</span>`;
+    }).join('');
 }
 
 
@@ -489,10 +617,10 @@ async function gameLoop() {
       : state.affection < SETTINGS.happyEndingMin ? 'mid' : 'high';
     await playLines([pick(STORY.dayStart[tier])]);
 
-    // 라이벌 등장?
-    await rivalScene();
+    // 라이벌 등장? 안 나오면 랜덤 사건이 일어날 수도
+    if (!(await rivalScene())) await eventScene();
     if (await checkBite()) return endingScene('eaten');
-    if (reachedMax()) return endingScene('happy');
+    if (reachedMax()) return endingScene(happyKind());
 
     // 행동 N번
     while (state.actionsLeft > 0) {
@@ -500,13 +628,13 @@ async function gameLoop() {
       await runAction(key);
       state.lastAction = key;   // 연속 행동 체크용
       if (await checkBite()) return endingScene('eaten');
-      if (reachedMax()) return endingScene('happy');   // 호감도 만점 → 바로 해피엔딩
+      if (reachedMax()) return endingScene(happyKind());   // 호감도 만점 → 바로 해피엔딩
       state.actionsLeft--;
       updateHUD();
     }
 
     // 하루 끝: 라이벌 점수 자연 증가
-    await playLines(STORY.dayEnd);
+    await playLines(STORY.dayEnds ? pick(STORY.dayEnds) : STORY.dayEnd);
     for (const k in RIVALS) state.rivals[k] = clamp(state.rivals[k] + RIVALS[k].dailyGain, 0, SETTINGS.maxAffection);
     updateHUD();   // 오른 라이벌 점수를 상태창에도 반영
   }
@@ -519,13 +647,40 @@ function reachedMax() {
   return state.affection >= SETTINGS.instantHappyAt;
 }
 
-// 엔딩 판정 (규칙을 바꾸고 싶으면 여기!)
+// 해피엔딩 종류: 피어싱 쿠키를 충분히 줬으면 트루 엔딩
+function happyKind() {
+  return state.trueCookies >= SETTINGS.trueEndCookies ? 'trueEnd' : 'happy';
+}
+
+// 엔딩 판정 (규칙을 바꾸고 싶으면 여기! 순서대로 검사해서 먼저 맞는 엔딩)
 function decideEnding() {
   const a = state.affection;
-  const g = state.rivals[SETTINGS.endingRival];
-  if (a >= SETTINGS.happyEndingMin && a > g) return 'happy';
-  if (g >= a) return 'goguma';
-  return 'eaten';
+  const top = topRival();
+  const t = top ? state.rivals[top] : -1;
+
+  // ① 해피 (라이벌보다 높아야 함)
+  if (a >= SETTINGS.happyEndingMin && a > t) return happyKind();
+  // ② 라이벌에게 밀림
+  if (top && t >= a && ENDINGS[top]) return top;
+  // ③ 스페셜: 가장 높은 스탯이 기준 이상이면 그 스탯의 엔딩
+  let bestKey = null;
+  for (const k in ENDINGS) {
+    const st = ENDINGS[k].stat;
+    if (st && state.stats[st] >= SETTINGS.specialStatMin &&
+        (!bestKey || state.stats[st] > state.stats[ENDINGS[bestKey].stat])) bestKey = k;
+  }
+  if (bestKey) return bestKey;
+  // ④ 친구  ⑤ 야채칸
+  if (a >= SETTINGS.friendEndingMin) return 'friend';
+  return 'veggie';
+}
+
+// 엔딩 음악 고르기
+function endingSound(kind) {
+  if (kind === 'happy' || kind === 'trueEnd') return 'end_happy';
+  if (kind === 'eaten') return 'end_eaten';
+  if (kind === 'friend' || ENDINGS[kind].stat) return 'end_good';
+  return 'end_bad';
 }
 
 async function endingScene(kind) {
@@ -537,10 +692,13 @@ async function endingScene(kind) {
   hideRival();
   ui.endingTitle.textContent = e.title;
   ui.endingSub.textContent = e.subtitle;
-  ui.endingDesc.textContent =
-    `최종 호감도 ${state.affection} · ${RIVALS[SETTINGS.endingRival].name} ${state.rivals[SETTINGS.endingRival]} · 물린 횟수 ${state.bites}`;
+  const top = topRival();
+  ui.endingDesc.textContent = `${state.day}일째 · 최종 호감도 ${state.affection}` +
+    (top ? ` · ${RIVALS[top].icon} ${RIVALS[top].name} ${state.rivals[top]}` : '');
+  saveSeen(kind);
+  renderCollection($('ending-collection'), kind);
   ui.ending.className = 'overlay show end-' + kind;
-  Sound.play('end_' + kind);     // 엔딩 음악
+  Sound.play(endingSound(kind));  // 엔딩 음악
 }
 
 
@@ -549,6 +707,13 @@ function init() {
   ui.bg.innerHTML = artHTML('background');
   ui.titleArt.innerHTML = artHTML('heroine', 'happy');
   buildActionButtons();
+
+  // 이스터에그 연결
+  $('heroine-wrap').addEventListener('click', onPoke);
+  document.addEventListener('keydown', onSecretKey);
+  ui.titleArt.addEventListener('click', onTitleClick);
+  const seenCount = Object.keys(loadSeen()).filter((k) => ENDINGS[k]).length;
+  if (seenCount) $('title-collection').textContent = `엔딩 수집 ${seenCount} / ${Object.keys(ENDINGS).length}`;
 
   // 소리 버튼: 누를 때마다 켜기/끄기
   const soundBtn = $('sound-btn');

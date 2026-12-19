@@ -263,6 +263,80 @@ function cornSVG() {
 }
 
 /* ---------------------------------------------------------------
+   밤 (라이벌) — 밤송이 가시 머리 = "가시 피어싱" 펑크족
+   가시는 반복문으로 머리 둘레에 삐죽삐죽 찍어요.
+   --------------------------------------------------------------- */
+function chestnutSVG() {
+  let spikes = '';
+  for (let i = 0; i <= 12; i++) {
+    const a = Math.PI * (1.05 + i * 0.075);              // 머리 위쪽 반원을 따라
+    const len = 30 + (i % 3) * 12;                       // 길이를 들쭉날쭉하게
+    const x1 = 100 + Math.cos(a) * 62, y1 = 112 + Math.sin(a) * 54;
+    const x2 = 100 + Math.cos(a) * (62 + len), y2 = 112 + Math.sin(a) * (54 + len);
+    spikes += `<path d="M${(x1 - 6).toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} L${(x1 + 6).toFixed(1)} ${(y1 + 4).toFixed(1)} Z" fill="#6f8f2a"/>`;
+  }
+  const BODY = 'M100 52 C150 54 176 120 168 178 C160 236 128 262 98 260 C64 258 34 230 32 172 C30 112 52 50 100 52 Z';
+  return `
+<svg viewBox="0 0 200 270" xmlns="http://www.w3.org/2000/svg" class="art">
+  <defs>
+    ${wobbleFilter('wob-chest', 5, 23)}
+    <clipPath id="clip-chest"><path d="${BODY}"/></clipPath>
+  </defs>
+  <g filter="url(#wob-chest)" stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    ${spikes}
+    <path d="${BODY}" fill="#7a4424"/>
+    <g clip-path="url(#clip-chest)" stroke="none">
+      <path d="M100 40 L190 120 L170 280 L110 150 Z" fill="#5c3018" opacity=".8"/>
+      <path d="M20 200 Q100 186 190 206 L190 280 L20 280 Z" fill="#d9b37a"/>
+    </g>
+    <path d="${BODY}" fill="none"/>
+    <path d="M30 202 Q100 186 170 204" fill="none" stroke-width="3"/>
+    <!-- 반쯤 감은 시크한 눈 (짝짝이) -->
+    <path d="M58 128 Q74 116 92 128 Q74 136 58 128 Z" fill="#fff"/>
+    <circle cx="80" cy="128" r="6" fill="${INK}" stroke="none"/>
+    <path d="M56 122 L94 118" stroke-width="5"/>
+    <circle cx="132" cy="140" r="12" fill="#fff"/>
+    <circle cx="135" cy="142" r="5" fill="${INK}" stroke="none"/>
+    <!-- 눈썹 피어싱 + 삐죽 입 -->
+    <circle cx="146" cy="120" r="5" fill="none" stroke="${SILVER}" stroke-width="3"/>
+    <path d="M82 172 L104 168 L118 176" fill="none" stroke-width="4"/>
+    <path d="M100 186 L104 196 L108 186" fill="#fffbe8" stroke-width="2"/>
+  </g>
+</svg>`;
+}
+
+/* ---------------------------------------------------------------
+   호박 (라이벌) — 왕관 쓴 귀족 호박. 줄무늬는 일부러 비대칭!
+   --------------------------------------------------------------- */
+function pumpkinSVG() {
+  return `
+<svg viewBox="0 0 200 270" xmlns="http://www.w3.org/2000/svg" class="art">
+  <defs>${wobbleFilter('wob-pump', 5, 29)}</defs>
+  <g filter="url(#wob-pump)" stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 꼭지 + 왕관 -->
+    <path d="M96 86 Q92 64 104 52 L112 58 Q104 70 108 88 Z" fill="#5b7a2a"/>
+    <path d="M70 62 L76 30 L92 50 L102 22 L114 48 L128 26 L132 62 Z" fill="${GOLD}"/>
+    <circle cx="102" cy="40" r="4" fill="#e0203a" stroke-width="2"/>
+    <!-- 몸통: 비뚤어진 골 여러 개 -->
+    <ellipse cx="100" cy="170" rx="88" ry="86" fill="#f08a24"/>
+    <path d="M100 86 C62 100 58 240 100 256 C140 236 136 100 100 86 Z" fill="#f6a03a"/>
+    <path d="M60 96 C20 130 26 228 70 250" fill="none"/>
+    <path d="M140 94 C186 120 184 224 132 252" fill="none"/>
+    <path d="M100 86 C80 140 84 210 100 256" fill="none" stroke-width="3"/>
+    <path d="M30 150 L80 120 L60 220 Z" fill="#d96f14" stroke="none" opacity=".6"/>
+    <!-- 외알 안경 낀 눈 + 콧수염 -->
+    <circle cx="70" cy="160" r="14" fill="#fff"/>
+    <circle cx="73" cy="162" r="6" fill="${INK}" stroke="none"/>
+    <path d="M118 170 Q134 156 150 170 Q134 178 118 170 Z" fill="#fff"/>
+    <circle cx="136" cy="169" r="5" fill="${INK}" stroke="none"/>
+    <circle cx="136" cy="169" r="18" fill="none" stroke="${GOLD}" stroke-width="3"/>
+    <path d="M154 178 Q162 200 150 220" fill="none" stroke="${GOLD}" stroke-width="2"/>
+    <path d="M70 204 Q90 192 102 204 Q114 192 134 204 Q116 214 102 208 Q86 216 70 204 Z" fill="#4a2a12"/>
+  </g>
+</svg>`;
+}
+
+/* ---------------------------------------------------------------
    배경 — 노을 진 바위 언덕 (각진 면으로 쪼갠 바위)
    --------------------------------------------------------------- */
 function backgroundSVG() {
@@ -306,5 +380,7 @@ const BUILTIN_ART = {
   potato: potatoSVG,
   goguma: gogumaSVG,
   corn: cornSVG,
+  chestnut: chestnutSVG,
+  pumpkin: pumpkinSVG,
   background: backgroundSVG,
 };

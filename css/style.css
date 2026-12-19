@@ -179,6 +179,8 @@ body {
 #dialog.sp-player  #speaker-name { background: #c9a066; }
 #dialog.sp-goguma  #speaker-name { background: var(--rival); }
 #dialog.sp-corn    #speaker-name { background: #e0a800; }
+#dialog.sp-chestnut #speaker-name { background: #7a4424; }
+#dialog.sp-pumpkin #speaker-name { background: #e07a14; }
 #dialog.sp-narration #dialog-text { font-style: italic; opacity: .85; }
 
 #portrait {
@@ -316,3 +318,39 @@ h1 {
 }
 #sound-btn:hover { filter: brightness(1.08); }
 #sound-btn.muted { opacity: .6; }
+
+/* ---------- 이스터에그 말풍선 ---------- */
+.bubble {
+  font-size: 1.3em; font-weight: 800;
+  background: #fff; color: var(--ink);
+  padding: .3em .8em;
+  border: .14em solid var(--ink); border-radius: 1em 1em 1em .2em;
+  white-space: nowrap;
+  animation-duration: 2.2s;
+}
+#heroine-wrap { cursor: pointer; }
+
+/* ---------- 엔딩별 색 ---------- */
+.end-trueEnd #ending-title { color: #d49a00; }
+.end-friend #ending-title { color: #3a8f5a; }
+.end-corn #ending-title { color: #d09a00; }
+.end-chestnut #ending-title { color: #7a4424; }
+.end-pumpkin #ending-title { color: #e07a14; }
+.end-professor #ending-title, .end-idol #ending-title, .end-champion #ending-title { color: #6a4bd0; }
+.end-veggie #ending-title { color: #3a7fb0; }
+.end-veggie { background: rgba(20, 50, 80, .7); }
+
+/* ---------- 엔딩 수집 목록 ---------- */
+#ending-collection {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: .3em;
+  max-width: 30em; margin: .2em auto 1em;
+  font-size: .75em;
+}
+#ending-collection .col-title { width: 100%; font-weight: 800; margin-bottom: .2em; }
+.chip {
+  padding: .15em .6em;
+  border: .12em dashed #b9a48a; border-radius: 1em;
+  color: #b9a48a;
+}
+.chip.seen { border-style: solid; border-color: var(--ink); color: var(--ink); background: #fff; }
+.chip.now { background: var(--accent); }
