@@ -335,7 +335,9 @@ async function checkBite() {
   updateHUD();
   doEffect('bite');
   await playLines(STORY.bite);
-  return state.bites >= SETTINGS.biteLimit;
+  if (state.bites >= SETTINGS.biteLimit) return true;   // 한계 도달 → 먹힘
+  await playLines(STORY.biteWarning || []);            // 아직 기회 있음
+  return false;
 }
 
 // 화면 위쪽 상태창(HUD) 새로 그리기
@@ -490,6 +492,7 @@ async function gameLoop() {
     // 라이벌 등장?
     await rivalScene();
     if (await checkBite()) return endingScene('eaten');
+    if (reachedMax()) return endingScene('happy');
 
     // 행동 N번
     while (state.actionsLeft > 0) {
@@ -497,6 +500,7 @@ async function gameLoop() {
       await runAction(key);
       state.lastAction = key;   // 연속 행동 체크용
       if (await checkBite()) return endingScene('eaten');
+      if (reachedMax()) return endingScene('happy');   // 호감도 만점 → 바로 해피엔딩
       state.actionsLeft--;
       updateHUD();
     }
@@ -508,6 +512,11 @@ async function gameLoop() {
   }
   state.day = SETTINGS.totalDays;
   return endingScene(decideEnding());
+}
+
+// 호감도가 instantHappyAt(기본 100)에 닿았는지
+function reachedMax() {
+  return state.affection >= SETTINGS.instantHappyAt;
 }
 
 // 엔딩 판정 (규칙을 바꾸고 싶으면 여기!)

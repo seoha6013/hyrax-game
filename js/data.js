@@ -43,7 +43,8 @@ const SETTINGS = {
   repeatPenalty: -3,           // 씻기기/운동/공부를 바로 전과 똑같이 또 하면 지루해함 (호감도 변화, 0이면 끔)
   endingRival: 'goguma',       // 엔딩에서 호감도를 겨루는 라이벌 (배드엔딩 1)
 
-  biteLimit: 3,                // 호감도가 0이 될 때마다 한 입 물림. 이 횟수만큼 물리면 즉시 "먹힘" 엔딩
+  instantHappyAt: 100,         // 호감도가 이 숫자에 닿으면 그 자리에서 바로 해피엔딩 (끄려면 999)
+  biteLimit: 1,                // 호감도가 0이 되면 물림. 이 횟수만큼 물리면 즉시 "먹힘" 엔딩 (1 = 한 번만 물려도 끝)
   randomRivalChance: 0.3,      // 라이벌 정해진 날이 아닐 때 갑자기 등장할 확률 (0~1, 0.3 = 30%)
 
   typingSpeed: 25,             // 글자가 한 글자씩 나오는 속도 (ms). 0이면 한 번에 다 나옴
@@ -275,6 +276,32 @@ const ACTIONS = {
         ['heroine', '...너도 씻겨줄게. 흙 잔뜩 묻었잖아.', 'normal'],
         ['narration', '{heroine}가 감자를 박박 문질렀다. 조금 아프지만 행복했다.'],
       ] },
+      { chance: 0.15, affection: 4, lines: [
+        ['heroine', '고무 오리 있어? ...없어? 그럼 네가 떠 있어.', 'normal'],
+        ['narration', '감자는 욕조에 둥둥 떴다. {heroine}가 손가락으로 톡톡 밀었다.'],
+        ['heroine', '둥실둥실. AWAWA ♪', 'happy'],
+      ] },
+      { chance: 0.15, affection: -5, lines: [
+        ['heroine', '샴푸 눈에 들어갔어!! 앞이 안 보여!! AWAWA!!!', 'angry'],
+        ['narration', '{heroine}가 허우적대다 감자를 물에 빠뜨렸다. 꼬르륵.'],
+      ] },
+      { chance: 0.12, affection: 6, lines: [
+        ['heroine', '털 말려줘. 드라이기 약풍으로. ...응, 거기. 좋아.', 'happy'],
+        ['narration', '보송보송해진 {heroine}가 꾸벅꾸벅 졸았다.'],
+      ] },
+      { chance: 0.12, affection: 2, lines: [
+        ['heroine', '목욕 소금에 반짝이 들어있어! 나 지금 피어싱 백 개 한 거 같아!', 'happy'],
+        ['player', '(그건 그냥 굵은 소금인데...)'],
+      ] },
+      { chance: 0.12, affection: -2, lines: [
+        ['heroine', '너 흙물 나와! 욕조가 된장국 됐잖아!', 'angry'],
+        ['player', '(감자는 원래 흙에서 왔다...)'],
+      ] },
+      { chance: 0.1, affection: 8, lines: [
+        ['heroine', '...감자 너, 씻으니까 꽤 잘생겼다?', 'normal'],
+        ['heroine', '아, 아무것도 아니야! AWAWA!', 'happy'],
+        ['narration', '{heroine}의 귀가 빨개졌다. 피어싱까지 빨개 보였다.'],
+      ] },
     ],
   },
 
@@ -339,6 +366,37 @@ const ACTIONS = {
       { chance: 0.15, affection: -2, lines: [
         ['heroine', '여기 감자 요리 레시피 있다. 감자전... 감자조림...', 'normal'],
         ['player', '(책을 황급히 덮었다.)'],
+      ] },
+      { chance: 0.15, affection: 4, lines: [
+        ['heroine', '감자는 흉년에 사람들을 살렸대. ...너 은근 영웅이었네?', 'happy'],
+        ['player', '(가슴이 웅장해진다.)'],
+      ] },
+      { chance: 0.15, affection: 3, lines: [
+        ['heroine', '퀴즈! 바위너구리 발바닥은 왜 끈끈할까?', 'normal'],
+        ['player', '음... 바위에 잘 붙으려고?'],
+        ['heroine', '정답! 똑똑한 감자네. AWAWA!', 'happy'],
+      ] },
+      { chance: 0.12, affection: -3, lines: [
+        ['heroine', '고구마 페이지가 감자보다 두 장 더 많아.', 'angry'],
+        ['heroine', '...고구마가 더 대단한 거 아니야?', 'angry'],
+        ['player', '(이 책 누가 쓴 거야!)'],
+      ] },
+      { chance: 0.12, affection: 5, lines: [
+        ['heroine', '책 귀퉁이에 낙서해도 돼? ...피어싱 한 감자 그려줄게.', 'happy'],
+        ['narration', '삐뚤빼뚤한 감자 그림이 생겼다. 귀에 링이 세 개나 달려 있었다.'],
+      ] },
+      { chance: 0.12, affection: 1, lines: [
+        ['heroine', '감자 싹에는 독이 있대. ...너 싹 났는데?', 'normal'],
+        ['player', '(이건 좋은 정보인가 나쁜 정보인가.)'],
+      ] },
+      { chance: 0.1, affection: -4, lines: [
+        ['heroine', '시험 볼 거야. 틀리면 문다. 1번 문제.', 'angry'],
+        ['narration', '감자는 1번부터 틀렸다.'],
+        ['heroine', 'AWAWA!! 공부 헛했잖아!!', 'angry'],
+      ] },
+      { chance: 0.1, affection: 6, lines: [
+        ['heroine', '"구황작물: 어려울 때 곁에 있어 주는 작물." ...', 'normal'],
+        ['heroine', '너 같네. AWAWA.', 'happy'],
       ] },
     ],
   },
@@ -505,7 +563,11 @@ const STORY = {
   // 호감도가 0이 됐을 때 (물림)
   bite: [
     ['heroine', '더는 못 참아! 콱!', 'angry'],
-    ['narration', '감자는 한 입 베어 물렸다... (물린 횟수 {bites}/{biteLimit})'],
+    ['narration', '감자는 한 입 베어 물렸다...'],
+  ],
+  // 물렸지만 아직 biteLimit에 안 닿았을 때 이어지는 대사 (biteLimit이 1이면 안 나옴)
+  biteWarning: [
+    ['narration', '(물린 횟수 {bites}/{biteLimit})'],
     ['player', '(이대로 가다간 진짜 먹힌다...!)'],
   ],
 };
@@ -518,13 +580,14 @@ const STORY = {
      ② 고구마 점수 ≥ 내 호감도 → goguma (배드엔딩 1)
      ③ 그 외 (애매하게 실패) → eaten (배드엔딩 2)
      ※ 도중에 biteLimit번 물리면 즉시 eaten
+     ※ 도중에 호감도가 instantHappyAt에 닿으면 즉시 happy
    --------------------------------------------------------------- */
 const ENDINGS = {
   happy: {
     title: '💖 HAPPY END',
     subtitle: '최애 구황작물',
     lines: [
-      ['narration', '{totalDays}일째 밤. 바위 위에 별이 떴다.'],
+      ['narration', '{day}일째 밤. 바위 위에 별이 떴다.'],
       ['heroine', '감자. 할 말 있어.', 'normal'],
       ['heroine', '처음엔 야채인 줄 알고 싫었는데...', 'normal'],
       ['effect', 'hearts'],
